@@ -412,7 +412,7 @@ function render(){
  $('#hFatTot').textContent='Faturas: '+brl(fatTot);
  $('#cartoes').innerHTML=CARDS().map(c=>{const x=r.cart[c],v=CFG[VC[c][0]]??10,ate=CFG[ATE[c]]??v;
   return`<div class="cartao" data-c="${c}" style="--c:var(--${VC[c][1]})">
-   <div class="hd"><span class="lg">${VC[c][2]}</span><div class="nm"><b>${c}</b><small>Vence dia ${esc(v)} · cobrar até dia ${esc(ate)}</small></div><div class="tot"><span>Fatura</span><b class="num">${brl(x.fatura)}</b></div></div>
+   <div class="hd"><span class="lg">${VC[c][2]}</span><div class="nm"><b>${c}</b><small>Vencimento dia ${esc(v)}</small></div><div class="tot"><span>Fatura</span><b class="num">${brl(x.fatura)}</b></div></div>
    <div class="row3"><div><span>Fatura</span><b class="num">${brl(x.fatura)}</b></div><div><span>Pessoas</span><b class="num">${brl(x.devem)}</b></div><div class="me"><span>Minha parte</span><b class="num">${brl(x.minha)}</b></div></div>
    <div class="acts"><button class="link" data-edf="${c}">Editar valor da fatura ▾</button><button class="link" data-lanc="${c}">+ Lançar compra</button></div>
    <div class="edit-f"><input inputmode="decimal" class="num" data-fat="${c}" value="${x.informada?String(x.fatura).replace('.',','):''}" placeholder="${esc(brl(x.meus+x.outros).replace('R$ ',''))}" aria-label="Valor da fatura ${c}"><button data-salvafat="${c}">Salvar</button></div>
