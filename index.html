@@ -292,7 +292,7 @@ section:not([hidden]) .sec:nth-of-type(2){animation-delay:.05s}section:not([hidd
   <div class="par"><label class="campo">Inter vence dia<input id="cIn" type="number" min="1" max="31"></label><label class="campo">Cobrar até dia<input id="kIn" type="number" min="1" max="31"></label></div>
   <div class="par"><label class="campo">Renner vence dia<input id="cRe" type="number" min="1" max="31"></label><label class="campo">Cobrar até dia<input id="kRe" type="number" min="1" max="31"></label></div>
   <label class="campo">Seu nome no app<input id="cNome" maxlength="30"></label>
-  <label class="campo">Saldo das pessoas passa de mês a partir de<input id="cIni" type="month"></label>
+  <input id="cIni" type="month" hidden>
   <button class="btn pri" id="cSalvar">Salvar ajustes</button></div></div>
  <div class="sec"><h2>Aparência</h2><div class="box form"><div class="seg" id="temaSeg"><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Escuro</button></div></div></div>
 </section>
@@ -455,7 +455,7 @@ function mainCard(q,k){const key='m|'+q+'|'+k;if(cacheAnt.has(key))return cacheA
 const pc=p=>VC[p.cartao]||p.cartao==='Outro'?p.cartao:mainCard(p.quem,p.mes);
 function consQ(q,k,c){let v=0;for(const it of doMes(k))if(it.quem===q&&it.tipo!=='receita'&&ck(it.cartao)===c)v+=+it.valor||0;return v}
 function pagoQ(q,k,c){let v=0;for(const p of R.values())if(p.quem===q&&p.mes===k&&pc(p)===c)v+=+p.valor||0;return v}
-function saldoAnt(q,k,c){const key=q+'|'+k+'|'+c;if(cacheAnt.has(key))return cacheAnt.get(key);const ini=CFG.inicio||'2026-12';let s=0;
+function saldoAnt(q,k,c){return 0;const key=q+'|'+k+'|'+c;if(cacheAnt.has(key))return cacheAnt.get(key);const ini=CFG.inicio||'2026-12';let s=0;
  for(let m=ini;diff(m,k)>0;m=addM(m,1))s+=consQ(q,m,c)-pagoQ(q,m,c);s=Math.round(s*100)/100;cacheAnt.set(key,s);return s}
 function resumo(k){
  const its=doMes(k),eu=EU();let rec=0,fixas=[],pess={},rendas=[],pulados=[];const cart={},acc={};
