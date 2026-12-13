@@ -89,7 +89,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 <style>
 .cartao{background:var(--card);border-radius:20px;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
-.cartao .hd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-top:6px solid var(--c)}
+.cartao .hd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
 .cartao .lg{width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;flex:none}
 .cartao .nm{flex:1}
 .cartao .nm b{font-size:17px;display:block}
@@ -102,14 +102,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .cartao .row3 div+div{border-left:1px solid var(--line)}
 .cartao .row3 span{display:block;font-size:12px;color:var(--mut)}
 .cartao .row3 b{font-size:15px;font-weight:700}
-.cartao .row3 .me b{color:var(--c)}
+.cartao .row3 .me b{color:var(--pri2)}
+:root[data-theme=dark] .cartao .row3 .me b{color:#8fb3ff}
 .cartao .acts{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 16px 6px;border-top:1px solid var(--line);flex-wrap:wrap}
-.cartao .acts .link{color:var(--c)}
 .paga{font-size:12px;font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
 .edit-f{display:none;gap:8px;align-items:center;padding:0 16px 14px}
 .cartao.ed .edit-f{display:flex}
 .edit-f input{flex:1;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:17px;font-weight:700;background:var(--bg);text-align:right}
-.edit-f button{height:46px;padding:0 18px;border-radius:12px;background:var(--c);color:#fff;font-weight:700}
+.edit-f button{height:46px;padding:0 18px;border-radius:12px;background:var(--pri);color:#fff;font-weight:700}
 </style>
  <div class="sec"><h2>Cartões <small id="hFatTot"></small></h2><div id="cartoes"></div></div>
 
@@ -143,7 +143,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 :root[data-theme=dark] .av{color:#8fb3ff}
 .pes .n{font-weight:700;font-size:16px}
 .pes .cs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;color:#fff}
+.chip{white-space:nowrap;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
 .pes .v{text-align:right}
 .pes .v b{font-size:17px;font-weight:800;display:block}
 .pes .v small{font-size:12px;color:var(--mut)}
@@ -432,7 +433,7 @@ function render(){
  const totRec=r.pessoas.reduce((a,p)=>a+Math.max(0,p.falta),0);
  $('#hReceber').textContent=brl(totRec);
  $('#listaP').innerHTML=r.pessoas.length?r.pessoas.map(p=>{const pago=p.cards.reduce((a,x)=>a+x.pago,0);
-  return`<button class="pes" data-pes="${esc(p.q)}"><span class="av">${esc(p.q.slice(0,2).toUpperCase())}</span><div><div class="n">${esc(p.q)}</div><div class="cs">${p.cards.map(x=>`<span class="chip" style="background:${CORC[x.c]}">${NOMEC[x.c]} ${brl(x.cons)}</span>`).join('')}</div></div><div class="v"><b class="num ${p.falta>0.004?'':'pos'}">${p.falta>0.004?brl(p.falta):p.falta<-0.004?'crédito':'Pago ✓'}</b>${pago>0.004?`<small class="num">pagou ${brl(pago)}</small>`:''}</div><span class="chev">›</span></button>`}).join(''):'<p class="vazio">Ninguém te deve neste mês.</p>';
+  return`<button class="pes" data-pes="${esc(p.q)}"><span class="av">${esc(p.q.slice(0,2).toUpperCase())}</span><div><div class="n">${esc(p.q)}</div><div class="cs">${p.cards.map(x=>`<span class="chip"><i style="background:${CORC[x.c]}"></i>${NOMEC[x.c]} <b class="num">${brl(x.cons)}</b></span>`).join('')}</div></div><div class="v"><b class="num ${p.falta>0.004?'':'pos'}">${p.falta>0.004?brl(p.falta):p.falta<-0.004?'crédito':'Pago ✓'}</b>${pago>0.004?`<small class="num">pagou ${brl(pago)}</small>`:''}</div><span class="chev">›</span></button>`}).join(''):'<p class="vazio">Ninguém te deve neste mês.</p>';
  // lista de nomes
  const quem=[...new Set([...L.values()].map(i=>i.quem).concat([...R.values()].map(p=>p.quem)))].filter(q=>q&&q!==eu).sort((a,b)=>a.localeCompare(b));
  $('#lstQuem').innerHTML=quem.map(q=>`<option value="${esc(q)}">`).join('');
@@ -581,7 +582,7 @@ function desenhar(d){
  const cv=document.createElement('canvas'),k=2;cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);
  const F_="Inter,Arial,sans-serif";
  g.fillStyle='#f6f7f9';g.fillRect(0,0,W,H);
- g.fillStyle=CORC[d.c]||'#b4a7d6';g.fillRect(0,0,W,74);
+ g.fillStyle='#0b3a8f';g.fillRect(0,0,W,74);
  g.fillStyle='#fff';g.textAlign='center';g.font='800 28px '+F_;g.fillText(d.q,W/2,38);
  g.font='600 16px '+F_;g.fillText((d.c!=='Outro'?'Fatura '+d.c+' · ':'')+nomeMes(d.k),W/2,62);
  let y=74;const row=(t,v,o={})=>{if(o.bg){g.fillStyle=o.bg;g.fillRect(0,y,W,o.h||LH)}g.fillStyle=o.c||'#1d1b26';g.font=(o.b?'800 ':'500 ')+(o.s||20)+'px '+F_;g.textAlign='left';
@@ -592,8 +593,8 @@ function desenhar(d){
   row('Valor total',d.total,{bg:'#e3e6eb',b:1,h:56,s:21});
   pgs.forEach(l=>row(l.t,l.v,{c:l.c}));
   if(pgs.length>1)row('Valor pago',-d.pago,{c:'#b71c1c',b:1});
-  row(d.falta>0.004?'Falta pagar':d.falta<-0.004?'Crédito para o próximo mês':'Tudo pago ✓',d.falta>0.004?d.falta:d.falta<-0.004?-d.falta:null,{bg:'#111827',c:'#fff',b:1,h:60,s:22})}
- if(d.ate){const mm=d.k.slice(5);g.fillStyle=CORC[d.c];g.fillRect(0,y,W,48);g.fillStyle='#fff';g.textAlign='center';g.font='700 19px '+F_;g.fillText('Pagamento até o dia '+String(d.ate).padStart(2,'0')+'/'+mm,W/2,y+31)}
+  row(d.falta>0.004?'Falta pagar':d.falta<-0.004?'Crédito para o próximo mês':'Tudo pago ✓',d.falta>0.004?d.falta:d.falta<-0.004?-d.falta:null,{bg:'#0b3a8f',c:'#fff',b:1,h:60,s:22})}
+ if(d.ate){const mm=d.k.slice(5);g.fillStyle='#1d5bd6';g.fillRect(0,y,W,48);g.fillStyle='#fff';g.textAlign='center';g.font='700 19px '+F_;g.fillText('Pagamento até o dia '+String(d.ate).padStart(2,'0')+'/'+mm,W/2,y+31)}
  return cv}
 let sb=null,uidU=null;
 function aplicar(rows){L.clear();R.clear();F.clear();M.clear();CFGM.clear();
