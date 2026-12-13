@@ -622,7 +622,8 @@ $('#ePg').onclick=e=>{const id=e.target.dataset.delp;if(!id)return;const o=R.get
 $('#eFechar').onclick=()=>$('#dlgE').close();
 $('#ePagar').onclick=()=>{const d=extrato(exQ,mes,exC);$('#dlgE').close();pagar(exQ,d.falta>0?d.falta.toFixed(2):'',exC)};
 $('#eCopiar').onclick=async()=>{try{const cv=desenhar(extrato(exQ,mes,exC));const pr=new Promise(r=>cv.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':pr})]);toast('Imagem copiada. Cole no WhatsApp.')}catch(e){toast('Não deu para copiar aqui. Use Compartilhar.')}};
-$('#eTexto').onclick=async()=>{const d=extrato(exQ,mes,exC);const t=[`*${d.q} · ${d.c!=='Outro'?'Fatura '+d.c+' · ':''}${nomeMes(d.k)}*`,...(Math.abs(d.ant)>0.004?[`Saldo do mês anterior: ${brl(d.ant)}`]:[]),...d.its.map(i=>`${i.t}: ${brl(i.v)}`),`*Valor total: ${brl(d.total)}*`,...d.pg.map(p=>`${p.obs||'Pagamento'} ${dm(p.data)}: -${brl(+p.valor)}`),...(d.pg.length>1?[`Valor pago: -${brl(d.pago)}`]:[]),...(d.pg.length?[`*${d.falta>0.004?'Falta pagar: '+brl(d.falta):d.falta<-0.004?'Crédito: '+brl(-d.falta):'Tudo pago'}*`]:[]),...(d.ate?[`Pagamento até o dia ${String(d.ate).padStart(2,'0')}/${d.k.slice(5)}`]:[])].join('\n');
+$('#eTexto').onclick=async()=>{const d=extrato(exQ,mes,exC);const pos=d.its.filter(i=>i.v>=0),neg=d.its.filter(i=>i.v<0);const tp=pos.reduce((s,i)=>s+i.v,0);const cr=[...neg.map(i=>`${i.t}: -${brl(-i.v)}`),...d.pg.map(p=>`${p.obs||'Pagamento'} ${dm(p.data)}: -${brl(+p.valor)}`)];const pago=-neg.reduce((s,i)=>s+i.v,0)+d.pago;
+ const t=[`*${d.q} · ${d.c!=='Outro'?'Cartão '+d.c+' · ':''}${nomeMes(d.k)}*`,...pos.map(i=>`${i.t}: ${brl(i.v)}`),`*Valor total: ${brl(tp)}*`,...(cr.length?['','_Já pago / descontos_',...cr,`*Total pago: -${brl(pago)}*`,`*${tp-pago>0.004?'Falta pagar: '+brl(tp-pago):'Tudo pago'}*`]:[]),...(d.ate?['',`Pagamento até o dia ${String(d.ate).padStart(2,'0')}/${d.k.slice(5)}`]:[])].join('\n');
  try{await navigator.clipboard.writeText(t);toast('Texto copiado.')}catch(e){toast('Não deu para copiar o texto.')}};
 $('#eBaixar').onclick=async()=>{const nome=(exQ+' '+exC+' '+nomeMes(mes)).replace(/[^\p{L}\p{N} _-]/gu,'')+'.jpg';if(navigator.canShare&&exBlob){const f=new File([exBlob],nome,{type:'image/jpeg'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}}
  if(!exBlob){toast('Segure a imagem para salvar.');return}baixar(exBlob,nome)};
@@ -741,12 +742,13 @@ function desenhaDash(){
  }
  animar()}
 function desenhar(d){
- const W=640,P=24,LH=44,linhas=[];
- if(Math.abs(d.ant)>0.004)linhas.push({t:d.ant>0?'Saldo do mês anterior':'Crédito do mês anterior',v:d.ant,c:'#7a1f1f'});
- d.its.forEach(i=>linhas.push({t:i.t,v:i.v}));
- if(!d.its.length)linhas.push({t:'Nenhuma compra neste mês',v:null});
- const pgs=d.pg.map(p=>({t:(p.obs?p.obs.charAt(0).toUpperCase()+p.obs.slice(1):'Pagamento')+' '+dm(p.data),v:-(+p.valor||0),c:'#b71c1c'}));
- const H=96+linhas.length*LH+(pgs.length?pgs.length*LH+56+(pgs.length>1?LH:0)+60:60)+(d.ate?48:0);
+ const W=640,P=24,LH=44,linhas=[],cred=[];
+ if(d.ant>0.004)linhas.push({t:'Saldo do mês anterior',v:d.ant});else if(d.ant<-0.004)cred.push({t:'Crédito do mês anterior',v:d.ant});
+ d.its.forEach(i=>i.v<0?cred.push({t:i.t,v:i.v}):linhas.push({t:i.t,v:i.v}));
+ if(!linhas.length)linhas.push({t:'Nenhuma compra neste mês',v:null});
+ d.pg.forEach(p=>cred.push({t:(p.obs?p.obs.charAt(0).toUpperCase()+p.obs.slice(1):'Pagamento')+' '+dm(p.data),v:-(+p.valor||0)}));
+ const totPos=linhas.reduce((s,l)=>s+(l.v>0?l.v:0),0),totPago=cred.reduce((s,l)=>s-l.v,0),falta=Math.round((totPos-totPago)*100)/100;
+ const H=96+linhas.length*LH+(cred.length?56+38+cred.length*LH+LH+60:60)+(d.ate?48:0);
  const cv=document.createElement('canvas'),k=2;cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);
  const F_="Inter,Arial,sans-serif";
  g.fillStyle='#f6f7f9';g.fillRect(0,0,W,H);
@@ -760,12 +762,13 @@ function desenhar(d){
  let y=96;const row=(t,v,o={})=>{if(o.bg){g.fillStyle=o.bg;g.fillRect(0,y,W,o.h||LH)}g.fillStyle=o.c||'#1d1b26';g.font=(o.b?'800 ':'500 ')+(o.s||20)+'px '+F_;g.textAlign='left';
   let tt=t;while(g.measureText(tt).width>W-P*2-190&&tt.length>4)tt=tt.slice(0,-2);if(tt!==t)tt+='…';g.fillText(tt,P,y+(o.h||LH)/2+7);
   if(v!=null){g.textAlign='right';g.fillText(brl(v),W-P,y+(o.h||LH)/2+7)}y+=o.h||LH};
- linhas.forEach(l=>row(l.t,l.v,{c:l.c}));
- if(!pgs.length){row('Valor total',d.total,{bg:'#e3e6eb',b:1,h:60,s:22})}else{
-  row('Valor total',d.total,{bg:'#e3e6eb',b:1,h:56,s:21});
-  pgs.forEach(l=>row(l.t,l.v,{c:l.c}));
-  if(pgs.length>1)row('Valor pago',-d.pago,{c:'#b71c1c',b:1});
-  row(d.falta>0.004?'Falta pagar':d.falta<-0.004?'Crédito para o próximo mês':'Tudo pago ✓',d.falta>0.004?d.falta:d.falta<-0.004?-d.falta:null,{bg:'#0b3a8f',c:'#fff',b:1,h:60,s:22})}
+ linhas.forEach(l=>row(l.t,l.v));
+ if(!cred.length){row('Valor total',totPos,{bg:'#e3e6eb',b:1,h:60,s:22})}else{
+  row('Valor total',totPos,{bg:'#e3e6eb',b:1,h:56,s:21});
+  g.fillStyle='#64748b';g.font='700 14px '+F_;g.textAlign='left';g.fillText('JÁ PAGO / DESCONTOS',P,y+26);y+=38;
+  cred.forEach(l=>row(l.t,l.v,{c:'#b71c1c'}));
+  row('Total pago',-totPago,{c:'#b71c1c',b:1});
+  row(falta>0.004?'Falta pagar':falta<-0.004?'Crédito para o próximo mês':'Tudo pago ✓',falta>0.004?falta:falta<-0.004?-falta:null,{bg:'#0b3a8f',c:'#fff',b:1,h:60,s:22})}
  if(d.ate){const mm=d.k.slice(5);g.fillStyle='#1d5bd6';g.fillRect(0,y,W,48);g.fillStyle='#fff';g.textAlign='center';g.font='700 19px '+F_;g.fillText('Pagamento até o dia '+String(d.ate).padStart(2,'0')+'/'+mm,W/2,y+31)}
  return cv}
 let sb=null,uidU=null;
