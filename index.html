@@ -68,6 +68,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .hero .stats div{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px}
 .hero .stats span{display:block;font-size:13px;opacity:.85}
 .hero .stats b{font-size:18px;font-weight:700}
+.hero .stats.s3{grid-template-columns:repeat(3,1fr);gap:8px}.hero .stats.s3 div{padding:10px 12px}.hero .stats.s3 b{font-size:15px}
 #sync{font-size:12px;color:var(--mut);text-align:center;margin:10px 0 0}
 .sec{padding:0 16px;margin-top:22px}
 .sec>h2{font-size:18px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}
@@ -83,7 +84,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
   <div class="mes"><button data-m="-1" aria-label="Mês anterior">‹</button><strong class="mesNome"></strong><button data-m="1" aria-label="Próximo mês">›</button></div>
   <div class="lbl">Minhas despesas no mês</div>
   <div class="big num" id="hDesp">—</div>
-  <div class="stats"><div><span>Minha parte nos cartões</span><b class="num" id="hCart">—</b></div><div><span>Contas fixas e outras</span><b class="num" id="hFix">—</b></div></div>
+  <div class="stats s3"><div><span>Cartões</span><b class="num" id="hCart">—</b></div><div><span>Empréstimos</span><b class="num" id="hEmp">—</b></div><div><span>Contas fixas</span><b class="num" id="hFix">—</b></div></div>
   <button class="dashbtn" id="abrirDash"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-9-9v9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/></svg>Dashboard das despesas<span>›</span></button>
  </header>
  <p id="sync">Conectando…</p>
@@ -136,8 +137,21 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .inl{width:140px;height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;text-align:right;background:var(--bg);font-weight:700;font-size:16px}
 .saldo{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:700}
 </style>
+ <style>
+.emp{display:block;width:100%;text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+.emp .l1{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center}
+.emp .t{font-weight:600;font-size:15px}.emp .s{font-size:13px;color:var(--mut)}
+.emp .v{font-weight:700;text-align:right}
+.emp .pb{height:8px;background:var(--soft);border-radius:5px;overflow:hidden;margin:10px 0 6px 52px}
+.emp .pb i{display:block;height:100%;background:var(--pri2);border-radius:5px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.emp .l3{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-left:52px}
+.emp .l3 .num{white-space:nowrap;margin-left:8px}
+</style>
+ <div class="sec"><h2>Empréstimos <small id="hEmpQ"></small></h2>
+  <div class="box"><div id="emps"></div><div class="addrow"><button class="link" id="addEmp">+ Adicionar empréstimo</button></div></div>
+ </div>
  <div class="sec"><h2>Minhas despesas <small id="hQtd"></small></h2>
-  <div class="box"><div class="lst" id="minhas"></div><div class="totrow"><span>Total</span><span class="num" id="tDesp"></span></div><div class="addrow"><button class="link" id="addDesp">+ Adicionar despesa</button></div></div>
+  <div class="box"><div class="lst" id="minhas"></div><div class="totrow"><span>Total do mês</span><span class="num" id="tDesp"></span></div><div class="addrow"><button class="link" id="addDesp">+ Adicionar despesa</button></div></div>
  </div>
  <div class="sec"><h2>Entradas</h2>
   <div class="box"><div class="lst" id="rendas"></div><div class="addrow"><button class="link" id="addRenda">+ Adicionar renda</button></div>
@@ -441,10 +455,11 @@ function resumo(k){
   (P[x.q]??={q:x.q,cards:[],falta:0}).cards.push(x);P[x.q].falta+=x.falta}
  let minha=0;
  for(const c of CARDS()){const f=F.get(c+'-'+k)||{},x=cart[c];x.informada=f.valor!=null&&f.valor!=='';x.fatura=x.informada?+f.valor:x.meus+x.outros;x.minha=x.fatura-x.devem;x.paga=!!f.paga;minha+=x.minha}
- const fixTot=fixas.reduce((s,i)=>s+(+i.valor||0),0),conta=+(M.get(k)?.conta||0),desp=minha+fixTot;
+ const emp=fixas.filter(i=>i.categoria==='Empréstimo'&&(+i.parcelas||0)>1);fixas=fixas.filter(i=>!emp.includes(i));
+ const empTot=emp.reduce((s,i)=>s+(+i.valor||0),0),fixTot=fixas.reduce((s,i)=>s+(+i.valor||0),0),conta=+(M.get(k)?.conta||0),desp=minha+fixTot+empTot;
  const ord=c=>c==='Outro'?9:CARDS().indexOf(c);
  const pessoas=Object.values(P).map(p=>(p.cards.sort((a,b)=>ord(a.c)-ord(b.c)),p.falta=Math.round(p.falta*100)/100,p)).sort((a,b)=>a.q.localeCompare(b.q));
- return{its,rec,desp,pess,cart,fixas,pulados,fixTot,minha,conta,pessoas,rendas,res:rec+conta-desp}
+ return{its,rec,desp,pess,cart,fixas,emp,empTot,pulados,fixTot,minha,conta,pessoas,rendas,res:rec+conta-desp}
 }
 function extrato(q,k,c){
  const its=doMes(k).filter(i=>i.quem===q&&i.tipo!=='receita'&&ck(i.cartao)===c).sort((a,b)=>(a.criado||0)-(b.criado||0));
@@ -454,6 +469,7 @@ function extrato(q,k,c){
 }
 const dm=d=>d?d.split('-').reverse().slice(0,2).join('/'):'';
 
+const mc=k=>['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+k.slice(5)-1]+'/'+k.slice(2,4);
 
 const NOMEC={Nubank:'Nubank',Inter:'Inter',Renner:'Renner',Outro:'Outros'};
 let exQ=null,exC='Nubank',exBlob=null,tela='inicio';const pvOpen=new Set();
@@ -466,7 +482,10 @@ function render(){
  $$('.mesNome').forEach(e=>e.textContent=nomeMes(mes));
  // topo
  $('.hero .lbl').textContent='Minhas despesas de '+nomeMes(mes).replace(' de ',' de ');
- $('#hDesp').textContent=brl(r.desp);$('#hCart').textContent=brl(r.minha);$('#hFix').textContent=brl(r.fixTot);
+ $('#hDesp').textContent=brl(r.desp);$('#hCart').textContent=brl(r.minha);$('#hEmp').textContent=brl(r.empTot);$('#hFix').textContent=brl(r.fixTot);
+ $('#emps').innerHTML=r.emp.length?r.emp.map(i=>{const n=+i.parcelas,k=diff(i.inicio,mes)+1,f=n-k;return`<button class="emp" data-ed="${esc(i.id)}"><div class="l1">${ico('Empréstimo')}<div><div class="t">${esc(i.desc)}</div><div class="s">Parcela ${k} de ${n}${i.obs?' · '+esc(i.obs):''}</div></div><div class="v num">${brl(+i.valor)}</div></div><div class="pb"><i data-w="${k/n*100}"></i></div><div class="l3"><span>${f>0?'Faltam '+f+' parcelas · termina em '+mc(addM(i.inicio,n-1)):'Última parcela'}</span><span class="num">Restante ${brl(f*(+i.valor))}</span></div></button>`}).join('')+`<div class="totrow"><span>Total em parcelas</span><span class="num">${brl(r.empTot)}</span></div>`:'<p class="vazio">Nenhum empréstimo neste mês.</p>';
+ $('#hEmpQ').textContent=r.emp.length?r.emp.length+(r.emp.length>1?' ativos':' ativo'):'';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#emps .pb i').forEach(x=>x.style.width=x.dataset.w+'%')));
  // cartões
  const fatTot=CARDS().reduce((s,c)=>s+r.cart[c].fatura,0);
  $('#hFatTot').textContent='Faturas: '+brl(fatTot);
@@ -556,6 +575,8 @@ $('#rendas').addEventListener('change',e=>{const rid=e.target.dataset.renda;if(!
  if((+it.parcelas||0)===0){const o={...(M.get(mes)||{}),id:mes};o.rendas={...(o.rendas||{})};if(Math.abs(v-(+it.valor))<0.005)delete o.rendas[rid];else o.rendas[rid]=Math.round(v*100)/100;put('meses',o)}else put('lancamentos',{...it,valor:Math.round(v*100)/100});toast('Entrada atualizada.')});
 $('#inConta').addEventListener('change',e=>{const v=num(e.target.value),o={...(M.get(mes)||{}),id:mes};o.conta=isNaN(v)?0:Math.round(v*100)/100;put('meses',o);toast('Saldo da conta salvo.')});
 $('#addDesp').onclick=()=>abrir(null,{cartao:'Conta'});
+$('#addEmp').onclick=()=>abrir(null,{cartao:'Conta',categoria:'Empréstimo',forma:'parc',emp:true});
+$('#emps').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b){const it=L.get(b.dataset.ed);if(it)abrir(it)}});
 $('#addRenda').onclick=()=>abrir(null,{tipo:'receita',cartao:'Conta',categoria:'Renda extra'});
 
 // pessoas
@@ -613,9 +634,9 @@ function abrir(it,pre={}){editId=it?.id||null;tipo=it?.tipo||pre.tipo||'despesa'
  const n=+(it?.parcelas??1);forma=it?(n===0?'fixo':n>1?'parc':'vista'):(pre.forma||'vista');seg($('#fForma'),forma);modo=it?'parcela':'total';seg($('#fModo'),modo);
  cat=it?.categoria||pre.categoria||(tipo==='receita'?'Salário':'Outros');cats();
  outraAb=false;fQuem=it?it.quem:(pre.quem!=null?pre.quem:EU());chipsQuem();fCart=it?.cartao||pre.cartao||'Nubank';if(!CARTOPS.some(x=>x[0]===fCart))fCart='Conta';chipsCart();
- $('#fTit').textContent=it?'Editar lançamento':'Novo lançamento';
+ $('#fTit').textContent=it?'Editar lançamento':pre.emp?'Novo empréstimo':'Novo lançamento';$('#fDesc').placeholder=pre.emp?'Ex.: Empréstimo banco, consignado':'Ex.: Mercado, Tênis, Serviço';
  $('#fVal').value=it?String(it.valor).replace('.',','):'';$('#fDesc').value=it?.desc||'';
- $('#fPar').value=n>1?n:2;$('#fAtual').value=1;const hoje=mk(T.getFullYear(),T.getMonth()+1);$('#fIni').value=it?(n>1?it.inicio:mes):(tipo==='receita'||pre.cartao==='Conta'?mes:(diff(hoje,mes)>0?mes:addM(hoje,1)));$('#fDia').value=it?diaDe(it):T.getDate();$('#fObs').value=it?.obs||'';
+ $('#fPar').value=n>1?n:2;$('#fAtual').value=1;const hoje=mk(T.getFullYear(),T.getMonth()+1);$('#fIni').value=it?(n>1?it.inicio:mes):(tipo==='receita'||pre.cartao==='Conta'||pre.emp?mes:(diff(hoje,mes)>0?mes:addM(hoje,1)));$('#fDia').value=it?diaDe(it):T.getDate();$('#fObs').value=it?.obs||'';
  $('#fEdit').hidden=!it;$('#fFim').hidden=!it||n===1;$('#fPular').hidden=!it||it.quem!==EU()||VC[it.cartao]||it.tipo==='receita';
  calc();$('#dlg').showModal();$('#dlg').scrollTop=0;}
 $('#fab').onclick=()=>abrir(null);
@@ -643,7 +664,6 @@ $('#abrirDash').onclick=()=>ir('dash');
 $('#fechaDash').onclick=()=>ir('inicio');
 $('#dTabs').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;dTab=b.dataset.d;seg2();desenhaDash()};
 function seg2(){$$('#dTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dTab))}
-const mc=k=>['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+k.slice(5)-1]+'/'+k.slice(2,4);
 const mil=v=>Math.abs(v)>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function donutSvg(parts,tot,label){const r=58,C=2*Math.PI*r;let off=0;
  const segs=parts.map((p,i)=>{const l=tot>0?Math.max(0,p.v)/tot*C:0;const s=`<circle class="s" r="${r}" cx="75" cy="75" fill="none" stroke="${p.cor}" stroke-width="22" stroke-dasharray="0 ${C}" data-d="${l} ${C-l}" stroke-dashoffset="${-off}"/>`;off+=l;return s}).join('');
