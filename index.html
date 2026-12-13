@@ -698,14 +698,18 @@ function desenhar(d){
  d.its.forEach(i=>linhas.push({t:i.t,v:i.v}));
  if(!d.its.length)linhas.push({t:'Nenhuma compra neste mês',v:null});
  const pgs=d.pg.map(p=>({t:(p.obs?p.obs.charAt(0).toUpperCase()+p.obs.slice(1):'Pagamento')+' '+dm(p.data),v:-(+p.valor||0),c:'#b71c1c'}));
- const H=74+linhas.length*LH+(pgs.length?pgs.length*LH+56+(pgs.length>1?LH:0)+60:60)+(d.ate?48:0);
+ const H=96+linhas.length*LH+(pgs.length?pgs.length*LH+56+(pgs.length>1?LH:0)+60:60)+(d.ate?48:0);
  const cv=document.createElement('canvas'),k=2;cv.width=W*k;cv.height=H*k;const g=cv.getContext('2d');g.scale(k,k);
  const F_="Inter,Arial,sans-serif";
  g.fillStyle='#f6f7f9';g.fillRect(0,0,W,H);
- g.fillStyle='#0b3a8f';g.fillRect(0,0,W,74);
- g.fillStyle='#fff';g.textAlign='center';g.font='800 28px '+F_;g.fillText(d.q,W/2,38);
- g.font='600 16px '+F_;g.fillText((d.c!=='Outro'?'Fatura '+d.c+' · ':'')+nomeMes(d.k),W/2,62);
- let y=74;const row=(t,v,o={})=>{if(o.bg){g.fillStyle=o.bg;g.fillRect(0,y,W,o.h||LH)}g.fillStyle=o.c||'#1d1b26';g.font=(o.b?'800 ':'500 ')+(o.s||20)+'px '+F_;g.textAlign='left';
+ const cc=CORC[d.c]||'#1d5bd6',lg={Nubank:'Nu',Inter:'In',Renner:'Re'}[d.c]||'';
+ g.fillStyle='#0b3a8f';g.fillRect(0,0,W,90);g.fillStyle=cc;g.fillRect(0,90,W,6);
+ const rr=(x,yy,w,h,r)=>{g.beginPath();g.moveTo(x+r,yy);g.arcTo(x+w,yy,x+w,yy+h,r);g.arcTo(x+w,yy+h,x,yy+h,r);g.arcTo(x,yy+h,x,yy,r);g.arcTo(x,yy,x+w,yy,r);g.closePath();g.fill()};
+ let tx=P;if(lg){g.fillStyle=cc;rr(P,18,54,54,14);g.fillStyle='#fff';g.textAlign='center';g.font='800 20px '+F_;g.fillText(lg,P+27,52);tx=P+70}
+ g.textAlign='left';g.fillStyle='#fff';g.font='800 26px '+F_;g.fillText(d.q,tx,44);
+ g.font='600 16px '+F_;g.fillStyle='rgba(255,255,255,.85)';g.fillText(nomeMes(d.k),tx,70);
+ if(d.c!=='Outro'){const lab='Cartão '+d.c;g.font='700 16px '+F_;const tw=g.measureText(lab).width+28;g.fillStyle=cc;rr(W-P-tw,29,tw,34,17);g.fillStyle='#fff';g.textAlign='center';g.fillText(lab,W-P-tw/2,52)}
+ let y=96;const row=(t,v,o={})=>{if(o.bg){g.fillStyle=o.bg;g.fillRect(0,y,W,o.h||LH)}g.fillStyle=o.c||'#1d1b26';g.font=(o.b?'800 ':'500 ')+(o.s||20)+'px '+F_;g.textAlign='left';
   let tt=t;while(g.measureText(tt).width>W-P*2-190&&tt.length>4)tt=tt.slice(0,-2);if(tt!==t)tt+='…';g.fillText(tt,P,y+(o.h||LH)/2+7);
   if(v!=null){g.textAlign='right';g.fillText(brl(v),W-P,y+(o.h||LH)/2+7)}y+=o.h||LH};
  linhas.forEach(l=>row(l.t,l.v,{c:l.c}));
