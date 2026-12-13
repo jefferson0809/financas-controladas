@@ -153,10 +153,29 @@ button{cursor:pointer;border:0;background:none;padding:0}
  <div class="sec"><h2>Minhas despesas <small id="hQtd"></small></h2>
   <div class="box"><div class="lst" id="minhas"></div><div class="totrow"><span>Total do mês</span><span class="num" id="tDesp"></span></div><div class="addrow"><button class="link" id="addDesp">+ Adicionar despesa</button></div></div>
  </div>
- <div class="sec"><h2>Entradas</h2>
-  <div class="box"><div class="lst" id="rendas"></div><div class="addrow"><button class="link" id="addRenda">+ Adicionar renda</button></div>
-  <div class="saldo" style="border-top:1px solid var(--line)"><span>Saldo da conta</span><input class="inl num" inputmode="decimal" id="inConta" placeholder="0,00" aria-label="Saldo da conta"></div>
-  <div class="saldo" style="border-top:1px solid var(--line)"><span>Entradas − despesas</span><span class="num" id="tRes"></span></div></div>
+ <div class="sec"><h2>A receber <small id="hRec"></small></h2>
+  <div class="box"><div class="lst" id="rendas"></div><div class="addrow"><button class="link" id="addRenda">+ Adicionar renda</button></div></div>
+ </div>
+ <style>
+ .ct{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
+ .ct .lg2{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+ .ct .t{font-weight:600;font-size:15px}
+ .novaC{display:none;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+ .novaC.on{display:flex}
+ .novaC input{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+ .novaC button{height:44px;padding:0 16px;border-radius:12px;background:var(--pri);color:#fff;font-weight:700}
+ </style>
+ <div class="sec"><h2>Saldo nas contas <small id="hCtQ"></small></h2>
+  <div class="box"><div id="contasB"></div>
+   <div class="totrow"><span>Total nas contas</span><span class="num" id="tContas"></span></div>
+   <div class="addrow"><button class="link" id="addConta">+ Adicionar conta</button></div>
+   <div class="novaC" id="novaC"><input id="nomeC" placeholder="Nome da conta (ex.: PicPay)" maxlength="30"><button id="salvaC">Adicionar</button></div>
+  </div>
+ </div>
+ <div class="sec"><div class="box">
+  <div class="saldo"><span>A receber + contas</span><span class="num" id="tEnt"></span></div>
+  <div class="saldo" style="border-top:1px solid var(--line)"><span>Menos minhas despesas</span><span class="num neg" id="tDesp2"></span></div>
+  <div class="totrow"><span>Sobra do mês</span><span class="num" id="tRes"></span></div></div>
  </div>
 </section>
 
@@ -456,7 +475,7 @@ function resumo(k){
  let minha=0;
  for(const c of CARDS()){const f=F.get(c+'-'+k)||{},x=cart[c];x.informada=f.valor!=null&&f.valor!=='';x.fatura=x.informada?+f.valor:x.meus+x.outros;x.minha=x.fatura-x.devem;x.paga=!!f.paga;minha+=x.minha}
  const emp=fixas.filter(i=>i.categoria==='Empréstimo'&&(+i.parcelas||0)>1);fixas=fixas.filter(i=>!emp.includes(i));
- const empTot=emp.reduce((s,i)=>s+(+i.valor||0),0),fixTot=fixas.reduce((s,i)=>s+(+i.valor||0),0),conta=+(M.get(k)?.conta||0),desp=minha+fixTot+empTot;
+ const empTot=emp.reduce((s,i)=>s+(+i.valor||0),0),fixTot=fixas.reduce((s,i)=>s+(+i.valor||0),0),conta=(()=>{const mm=M.get(k)||{};const cs=mm.contas;return cs&&Object.keys(cs).length?Object.values(cs).reduce((a,v)=>a+(+v||0),0):+(mm.conta||0)})(),desp=minha+fixTot+empTot;
  const ord=c=>c==='Outro'?9:CARDS().indexOf(c);
  const pessoas=Object.values(P).map(p=>(p.cards.sort((a,b)=>ord(a.c)-ord(b.c)),p.falta=Math.round(p.falta*100)/100,p)).sort((a,b)=>a.q.localeCompare(b.q));
  return{its,rec,desp,pess,cart,fixas,emp,empTot,pulados,fixTot,minha,conta,pessoas,rendas,res:rec+conta-desp}
@@ -505,8 +524,14 @@ function render(){
  $('#hQtd').textContent=(cartRows.length+fixRows.length)+' itens';
  $('#tDesp').textContent=brl(r.desp);
  // entradas
- $('#rendas').innerHTML=r.rendas.map(x=>`<div class="it" style="cursor:default">${ico(x.it.categoria||'Salário')}<div><div class="t">${esc(x.it.desc)}</div><div class="s">${(+x.it.parcelas||0)===0?'Todo mês · pode mudar só este mês':'Só este mês'}</div></div><input class="inl num" inputmode="decimal" data-renda="${esc(x.it.id)}" value="${String(x.v).replace('.',',')}" aria-label="${esc(x.it.desc)}"></div>`).join('')||'<p class="vazio">Nenhuma entrada neste mês.</p>';
- if(document.activeElement!==$('#inConta'))$('#inConta').value=r.conta?String(r.conta).replace('.',','):'';
+ $('#rendas').innerHTML=r.rendas.map(x=>`<div class="it" style="cursor:default">${ico(x.it.categoria||'Salário')}<div><div class="t">${esc(x.it.desc)}</div><div class="s">A receber · ${(+x.it.parcelas||0)===0?'todo mês':'só este mês'}</div></div><input class="inl num" inputmode="decimal" data-renda="${esc(x.it.id)}" value="${String(x.v).replace('.',',')}" aria-label="${esc(x.it.desc)}"></div>`).join('')||'<p class="vazio">Nenhuma entrada neste mês.</p>';
+ const CTS=CFG.contas||['Mercado Pago','Nubank','Inter','Caixa Econômica','Dinheiro em espécie'];const mmc=(M.get(mes)||{}).contas||{};
+ const CTC={'Mercado Pago':['#00b1ea','MP'],'Nubank':['#820ad1','Nu'],'Inter':['#ff7a00','In'],'Caixa Econômica':['#005ca9','CX'],'Caixa':['#005ca9','CX'],'Dinheiro em espécie':['#15803d','R$']};
+ const foco=document.activeElement?.dataset?.conta;
+ if(!foco)$('#contasB').innerHTML=CTS.map(n=>{const[cor,sg]=CTC[n]||['#64748b',n.slice(0,2).toUpperCase()];const v=mmc[n];return`<div class="ct"><span class="lg2" style="background:${cor}">${esc(sg)}</span><div class="t">${esc(n)}</div><input class="inl num" inputmode="decimal" data-conta="${esc(n)}" value="${v!=null?String(v).replace('.',','):''}" placeholder="0,00" aria-label="Saldo ${esc(n)}"></div>`}).join('');
+ const legado=!(Object.keys(mmc).length)&&r.conta?` (inclui ${brl(r.conta)} lançado antes)`:'';
+ $('#tContas').textContent=brl(r.conta);$('#hCtQ').textContent=legado;
+ $('#hRec').textContent=brl(r.rec);$('#tEnt').textContent=brl(r.rec+r.conta);$('#tDesp2').textContent='− '+brl(r.desp);
  const s=r.res;$('#tRes').textContent=brl(s);$('#tRes').className='num '+(s<0?'neg':'pos');
  // pessoas
  const totRec=r.pessoas.reduce((a,p)=>a+Math.max(0,p.falta),0);
@@ -573,7 +598,9 @@ $('#minhas').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');
 function pularMes(id,sim){const o={...(M.get(mes)||{}),id:mes};o.pular={...(o.pular||{})};if(sim)o.pular[id]=true;else delete o.pular[id];put('meses',o);const it=L.get(id);toast(sim?(it?.desc||'Despesa')+' fora deste mês.':'Voltou para o mês.',()=>pularMes(id,!sim))}
 $('#rendas').addEventListener('change',e=>{const rid=e.target.dataset.renda;if(!rid)return;const it=L.get(rid),v=num(e.target.value);if(!it||isNaN(v))return;
  if((+it.parcelas||0)===0){const o={...(M.get(mes)||{}),id:mes};o.rendas={...(o.rendas||{})};if(Math.abs(v-(+it.valor))<0.005)delete o.rendas[rid];else o.rendas[rid]=Math.round(v*100)/100;put('meses',o)}else put('lancamentos',{...it,valor:Math.round(v*100)/100});toast('Entrada atualizada.')});
-$('#inConta').addEventListener('change',e=>{const v=num(e.target.value),o={...(M.get(mes)||{}),id:mes};o.conta=isNaN(v)?0:Math.round(v*100)/100;put('meses',o);toast('Saldo da conta salvo.')});
+$('#contasB').addEventListener('change',e=>{const n=e.target.dataset.conta;if(!n)return;const v=num(e.target.value),o={...(M.get(mes)||{}),id:mes};o.contas={...(o.contas||{})};if(isNaN(v))delete o.contas[n];else o.contas[n]=Math.round(v*100)/100;delete o.conta;e.target.blur();put('meses',o);toast('Saldo '+n+' salvo.')});
+$('#addConta').onclick=()=>{$('#novaC').classList.toggle('on');$('#nomeC').focus()};
+$('#salvaC').onclick=async()=>{const n=$('#nomeC').value.trim();if(!n)return;const cts=[...(CFG.contas||['Mercado Pago','Nubank','Inter','Caixa Econômica','Dinheiro em espécie'])];if(!cts.includes(n))cts.push(n);CFG={...CFG,contas:cts};$('#nomeC').value='';$('#novaC').classList.remove('on');await put('config',{...CFG,id:'geral'});toast('Conta '+n+' adicionada.')};
 $('#addDesp').onclick=()=>abrir(null,{cartao:'Conta'});
 $('#addEmp').onclick=()=>abrir(null,{cartao:'Conta',categoria:'Empréstimo',forma:'parc',emp:true});
 $('#emps').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b){const it=L.get(b.dataset.ed);if(it)abrir(it)}});
