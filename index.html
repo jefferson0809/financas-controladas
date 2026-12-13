@@ -340,11 +340,11 @@ dialog::backdrop{background:rgba(8,15,35,.55)}
   <div class="grp"><p class="t">PAGO COM</p><div class="chips" id="fCartC"></div></div>
   <div class="grp"><p class="t">FORMA</p>
    <div class="seg" id="fForma"><button type="button" data-v="vista">À vista</button><button type="button" data-v="parc">Parcelado</button><button type="button" data-v="fixo">Todo mês</button></div>
-   <div id="fParBox" class="par"><label class="campo">Nº de parcelas<input id="fPar" type="number" min="2" max="72" value="2"></label><label class="campo">Já está na parcela<input id="fAtual" type="number" min="1" value="1"></label></div>
+   <div id="fParBox" class="par"><label class="campo">Nº de parcelas<input id="fPar" type="number" min="2" max="72" value="2"></label><label class="campo" id="lAtual">Já está na parcela<input id="fAtual" type="number" min="1" value="1"></label></div>
    <div class="seg" id="fModo"><button type="button" data-v="total" aria-pressed="true">Valor é o total</button><button type="button" data-v="parcela" aria-pressed="false">Valor da parcela</button></div>
    <p class="hint" id="fCalc"></p>
    <div class="par"><label class="campo" id="lIni">Fatura de<input id="fIni" type="month" required></label><label class="campo">Dia da compra<input id="fDia" type="number" min="1" max="31"></label></div>
-   <p class="hint">Compra feita em janeiro normalmente cai na fatura de fevereiro. Escolha o mês da primeira parcela.</p>
+   <p class="hint" id="fIniHint">Compra feita em janeiro normalmente cai na fatura de fevereiro. Escolha o mês da primeira parcela.</p>
   </div>
   <div class="grp"><p class="t">CATEGORIA</p><div class="cats" id="fCats"></div></div>
   <div class="grp"><label class="campo">Observação<input id="fObs" maxlength="80" placeholder="Opcional"></label></div>
@@ -626,7 +626,8 @@ $('#fCats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset
 $('#fTipo').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){tipo=v;seg($('#fTipo'),v);if(v==='receita'&&!editId){fCart='Conta';chipsCart();cat='Renda extra';cats();fQuem=EU();chipsQuem()}calc()}};
 $('#fForma').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){forma=v;seg($('#fForma'),v);calc()}};
 $('#fModo').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v){modo=v;seg($('#fModo'),v);calc()}};
-function calc(){$('#lIni').firstChild.textContent=forma==='parc'?'1ª parcela na fatura de':forma==='fixo'?'A partir de':'Fatura de';const n=Math.max(2,parseInt($('#fPar').value)||2),v=num($('#fVal').value);
+let edMode=false;
+function calc(){$('#lIni').firstChild.textContent=forma==='parc'?(edMode?'Mês':'1ª parcela na fatura de'):forma==='fixo'?'A partir de':'Fatura de';$('#lAtual').firstChild.textContent=edMode?'Parcela neste mês':'Já está na parcela';const n=Math.max(2,parseInt($('#fPar').value)||2),v=num($('#fVal').value);
  $('#fParBox').style.display=forma==='parc'?'grid':'none';$('#fModo').style.display=forma==='parc'?'grid':'none';
  $('#fCalc').textContent=isNaN(v)?'':forma==='fixo'?brl(v)+' todo mês':forma==='vista'?brl(v)+' à vista':modo==='total'?n+'x de '+brl(v/n)+' (total '+brl(v)+')':n+'x de '+brl(v)+' (total '+brl(v*n)+')'}
 ['#fVal','#fPar'].forEach(s=>$(s).addEventListener('input',calc));
@@ -636,9 +637,9 @@ function abrir(it,pre={}){editId=it?.id||null;tipo=it?.tipo||pre.tipo||'despesa'
  outraAb=false;fQuem=it?it.quem:(pre.quem!=null?pre.quem:EU());chipsQuem();fCart=it?.cartao||pre.cartao||'Nubank';if(!CARTOPS.some(x=>x[0]===fCart))fCart='Conta';chipsCart();
  $('#fTit').textContent=it?'Editar lançamento':pre.emp?'Novo empréstimo':'Novo lançamento';$('#fDesc').placeholder=pre.emp?'Ex.: Empréstimo banco, consignado':'Ex.: Mercado, Tênis, Serviço';
  $('#fVal').value=it?String(it.valor).replace('.',','):'';$('#fDesc').value=it?.desc||'';
- $('#fPar').value=n>1?n:2;$('#fAtual').value=1;const hoje=mk(T.getFullYear(),T.getMonth()+1);$('#fIni').value=it?(n>1?it.inicio:mes):(tipo==='receita'||pre.cartao==='Conta'||pre.emp?mes:(diff(hoje,mes)>0?mes:addM(hoje,1)));$('#fDia').value=it?diaDe(it):T.getDate();$('#fObs').value=it?.obs||'';
+ $('#fPar').value=n>1?n:2;$('#fAtual').value=it&&n>1?Math.max(1,diff(it.inicio,mes)+1):1;edMode=!!it;const hoje=mk(T.getFullYear(),T.getMonth()+1);$('#fIni').value=it?mes:(tipo==='receita'||pre.cartao==='Conta'||pre.emp?mes:(diff(hoje,mes)>0?mes:addM(hoje,1)));$('#fDia').value=it?diaDe(it):T.getDate();$('#fObs').value=it?.obs||'';
  $('#fEdit').hidden=!it;$('#fFim').hidden=!it||n===1;$('#fPular').hidden=!it||it.quem!==EU()||VC[it.cartao]||it.tipo==='receita';
- calc();$('#dlg').showModal();$('#dlg').scrollTop=0;}
+ $('#fIniHint').textContent=it?'Para corrigir, diga qual é o número da parcela no mês escolhido (ex.: janeiro = 8 de 15).':'Compra feita em janeiro normalmente cai na fatura de fevereiro. Escolha o mês da primeira parcela.';calc();$('#dlg').showModal();$('#dlg').scrollTop=0;}
 $('#fab').onclick=()=>abrir(null);
 $('#fCancel').onclick=()=>$('#dlg').close();
 $('#fDel').onclick=()=>{const o=L.get(editId);$('#dlg').close();del('lancamentos',editId);toast('“'+o.desc+'” apagado.',()=>put('lancamentos',o))};
