@@ -646,9 +646,9 @@ function render(){
  $('#app').classList.toggle('oculto',oculto);
  $$('.mesNome').forEach(e=>e.textContent=nomeMes(mes));
  // topo
- $('.hero .lbl').textContent='Minhas despesas de '+nomeMes(mes).replace(' de ',' de ');
+ $('.hero .lbl').textContent='Minhas despesas';
  $('#hDesp').textContent=brl(r.desp);$('#hCart').textContent=brl(r.minha);$('#hEmp').textContent=brl(r.empTot);$('#hFix').textContent=brl(r.fixTot);
- $('#emps').innerHTML=r.emp.length?r.emp.map(i=>{const n=+i.parcelas,k=diff(i.inicio,mes)+1,f=n-k;return`<button class="emp" data-ed="${esc(i.id)}"><div class="l1">${ico('Empréstimo')}<div><div class="t">${esc(i.desc)}</div><div class="s">Parcela ${k} de ${n}${i.obs?' · '+esc(i.obs):''}</div></div><div class="v num">${brl(+i.valor)}</div></div><div class="pb"><i data-w="${k/n*100}"></i></div><div class="l3"><span>${f>0?'Faltam '+f+' parcelas · termina em '+mc(addM(i.inicio,n-1)):'Última parcela'}</span><span class="num">Restante ${brl(f*(+i.valor))}</span></div></button>`}).join('')+`<div class="totrow"><span>Total em parcelas</span><span class="num">${brl(r.empTot)}</span></div>`:'<p class="vazio">Nenhum empréstimo neste mês.</p>';
+ $('#emps').innerHTML=r.emp.length?r.emp.map(i=>{const n=+i.parcelas,k=diff(i.inicio,mes)+1,f=n-k;return`<button class="emp" data-ed="${esc(i.id)}"><div class="l1">${ico('Empréstimo')}<div><div class="t">${esc(i.desc)}</div><div class="s">Parcela ${k} de ${n}${i.obs?' · '+esc(i.obs):''}</div></div><div class="v num">${brl(+i.valor)}</div></div><div class="pb"><i data-w="${k/n*100}"></i></div><div class="l3"><span>${f>0?'Faltam '+f+' parcelas · termina em '+mc(addM(i.inicio,n-1)):'Última parcela'}</span><span class="num">Restante ${brl(f*(+i.valor))}</span></div></button>`}).join('')+(r.emp.length>1?`<div class="totrow"><span>Total em parcelas</span><span class="num">${brl(r.empTot)}</span></div>`:''):'<p class="vazio">Nenhum empréstimo neste mês.</p>';
  $('#hEmpQ').textContent=r.emp.length?r.emp.length+(r.emp.length>1?' ativos':' ativo'):'';
  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#emps .pb i').forEach(x=>x.style.width=x.dataset.w+'%')));
  // cartões
@@ -664,7 +664,7 @@ function render(){
   </div>`}).join('')||`<div class="box"><p class="vazio">Nenhum cartão de crédito cadastrado.</p><div class="addrow"><button class="link" data-ir="mais">+ Adicionar cartão</button></div></div>`;
  // minhas despesas
  const cartRows=CARDS().filter(c=>Math.abs(r.cart[c].minha)>0.004).map(c=>`<div class="it" style="cursor:default"><span class="ic" style="background:${VC[c].cor};font-weight:800;font-size:13px">${esc(VC[c].sig)}</span><div><div class="t">${esc(c)}</div><div class="s">Minha parte da fatura</div></div><div class="v num">${brl(r.cart[c].minha)}</div></div>`);
- const fixRows=r.fixas.slice().sort((a,b)=>b.valor-a.valor).map(i=>`<button class="it" data-ed="${esc(i.id)}">${ico(i.categoria||'Outros')}<div><div class="t">${esc(i.desc)}${rot(i,mes)}</div><div class="s">${esc(i.categoria||'Outros')}${(+i.parcelas||0)===0?' · todo mês':''}</div></div><div class="v num">${brl(+i.valor||0)}</div></button>`);
+ const fixRows=r.fixas.slice().sort((a,b)=>b.valor-a.valor).map(i=>`<button class="it" data-ed="${esc(i.id)}">${ico(i.categoria||'Outros')}<div><div class="t">${esc(i.desc)}${rot(i,mes)}</div><div class="s">${[(i.categoria||'Outros').toLowerCase()===String(i.desc).toLowerCase()?'':esc(i.categoria||'Outros'),(+i.parcelas||0)===0?'todo mês':''].filter(Boolean).join(' · ')}</div></div><div class="v num">${brl(+i.valor||0)}</div></button>`);
  const pulRows=r.pulados.map(i=>`<button class="it off" data-ed="${esc(i.id)}">${ico(i.categoria||'Outros')}<div><div class="t">${esc(i.desc)}</div><div class="s">Fora deste mês · toque para voltar</div></div><div class="v num">${brl(+i.valor||0)}</div></button>`);
  $('#minhas').innerHTML=[...cartRows,...fixRows,...pulRows].join('')||'<p class="vazio">Nenhuma despesa neste mês.</p>';
  $('#hQtd').textContent=(cartRows.length+fixRows.length)+' itens';
@@ -863,7 +863,7 @@ function desenhaDash(){
   const ant=resumo(addM(mes,-1)).desp,dif=r.desp-ant;
   const ms=[-5,-4,-3,-2,-1,0].map(k=>addM(mes,k)).map(k=>({k,v:resumo(k).desp}));const mx=Math.max(1,...ms.map(x=>x.v));
   const top=lst[0];
-  $('#dLbl').textContent='Minhas despesas de '+nomeMes(mes);$('#dTot').textContent=brl(r.desp);
+  $('#dLbl').textContent='Total de despesas';$('#dTot').textContent=brl(r.desp);
   $('#dBody').innerHTML=`
   <div class="sec"><div class="kpis"><div class="kpi"><span>Mês anterior</span><b class="num">${brl(ant)}</b><small class="${dif>0?'neg':'pos'}">${dif>0?'▲':'▼'} ${brl(Math.abs(dif))} ${dif>0?'a mais':'a menos'}</small></div><div class="kpi"><span>Maior gasto</span><b style="font-size:17px">${esc(top?top.n:'—')}</b><small class="mut">${top&&tot>0?Math.round(top.v/tot*100)+'% do total':''}</small></div></div></div>
   <div class="sec"><h2>Onde vai o meu dinheiro</h2><div class="box"><div class="donut">${donutSvg(lst,tot,'Total')}<div class="leg">${lst.slice(0,6).map(x=>`<div><i style="background:${x.cor}"></i><span>${esc(x.n)}</span><small>${tot>0?Math.round(x.v/tot*100):0}%</small></div>`).join('')}</div></div>${barras(lst,tot)}</div></div>
@@ -1073,13 +1073,14 @@ let usuario=null;
 async function carregar(primeira){const{data,error}=await sb.from('docs').select('id,col,data').eq('user_id',uidU);
  if(error){$('#sync').textContent='Erro ao carregar. Verifique a internet.';return}
  aplicar(data);if(primeira&&!CFGM.get('geral')&&usuario){const md=usuario.user_metadata||{};CFG={...CFG,nome:md.nome||usuario.email.split('@')[0],inicio:mk(T.getFullYear(),T.getMonth()+1)};if(!L.size)setTimeout(abrirWiz,2300)}
- if(primeira&&CFG.inicio&&diff(mes,CFG.inicio)>0)mes=CFG.inicio;$('#sync').textContent='Salvo na nuvem · igual no celular e no computador';render()}
+ if(primeira&&CFG.inicio&&diff(mes,CFG.inicio)>0)mes=CFG.inicio;$('#sync').textContent='✓ Salvo na nuvem';render()}
 function saudar(){const oi=$('#oi');if(!oi)return;const md=(usuario&&usuario.user_metadata)||{};const nm=(CFG.nome&&CFG.nome!=='Eu'?CFG.nome:md.nome||'').split(' ')[0];
  const h=new Date().getHours();$('#oiT').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+(nm?', '+nm:'')+'!';
  $('#oiS').textContent=['Bora poupar mais hoje?','Seu dinheiro no lugar.','Cada real guardado conta!','Sua meta está mais perto.'][Math.floor(Math.random()*4)];
  oi.classList.remove('sai');oi.hidden=false;setTimeout(()=>oi.classList.add('sai'),1700);setTimeout(()=>{oi.hidden=true},2200)}
 async function entrou(sess){if(uidU===sess.user.id)return;uidU=sess.user.id;usuario=sess.user;saudar();$('#login').hidden=true;$('#mEmail').textContent='Conectado como '+sess.user.email;
  await carregar(true);
+ {const nm=(CFG.nome&&CFG.nome!=='Eu'?CFG.nome:'').split(' ')[0];const t=$('#oiT');if(nm&&t&&!/,/.test(t.textContent))t.textContent=t.textContent.replace('!',', '+nm+'!')}
  sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'user_id=eq.'+uidU},p=>{const r=p.new&&p.new.col?p.new:p.old;if(!r||!r.col)return carregar();const m=MAPA[r.col],id=r.id.slice(r.col.length+1);if(p.eventType==='DELETE')m.delete(id);else m.set(id,{id,...p.new.data});if(r.col==='config'){const g=CFGM.get('geral');if(g){const{id:_,...c}=g;CFG={...CFG,...c}}}render()}).subscribe();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregar()})}
 if(!window.supabase||!window.SUPABASE_URL||String(window.SUPABASE_KEY||'').startsWith('COLE')){$('#sync').textContent='Falta configurar o Supabase (veja o LEIA-ME).';$('#login').hidden=false;$('#lErr').textContent='App ainda não configurado: cole a chave do Supabase no arquivo config.js.'}
