@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3a8f">
+<title>Como usar o PoupeMais</title>
+<meta name="description" content="Manual do PoupeMais: controle cartões, dívidas, gastos fixos e metas em um só lugar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#0b3a8f;--pri2:#1d5bd6;--ok:#16a34a;--ok2:#22c55e;--bg:#f3f5f9;--card:#fff;--ink:#0f172a;--ink2:#334155;--mut:#64748b;--line:#e5e9f0;--soft:#eef3fd}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--pri2)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header.hero{background:linear-gradient(155deg,#0a2f75,#0b3a8f 45%,#1d5bd6);color:#fff;padding:28px 0 64px;border-radius:0 0 32px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-family:Poppins,Inter,sans-serif;font-weight:800;font-size:20px;color:#fff;text-decoration:none}
+.brand b{color:#4ade80}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:14px;font-weight:700;text-decoration:none;font-size:16px}
+.btn.w{background:#fff;color:var(--pri)}
+.btn.g{background:var(--ok2);color:#fff}
+.btn.p{background:var(--pri);color:#fff}
+.heroGrid{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin-top:36px}
+.hero h1{font-family:Poppins,Inter,sans-serif;font-size:clamp(30px,7vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px}
+.hero h1 b{color:#4ade80}
+.hero p.lead{font-size:18px;opacity:.92;margin:0 0 22px;max-width:520px}
+.masc{width:130px;height:140px;overflow:visible;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both,flt 3.2s ease-in-out .8s infinite;filter:drop-shadow(0 12px 18px rgba(0,0,0,.25))}
+.masc .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s 1.4s infinite}
+@keyframes pop{0%{transform:scale(.3) translateY(30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes flt{50%{transform:translateY(-7px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.15)}}
+@media (max-width:560px){.heroGrid{grid-template-columns:1fr}.masc{width:96px;height:104px;order:-1}}
+nav.idx{margin:-36px auto 0;position:relative}
+nav.idx .box{background:var(--card);border-radius:20px;box-shadow:0 8px 30px rgba(15,23,42,.08);border:1px solid var(--line);padding:18px 20px}
+nav.idx h2{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+nav.idx ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+nav.idx li{margin:2px 0;break-inside:avoid}
+nav.idx a{text-decoration:none;font-weight:600}
+@media (max-width:560px){nav.idx ol{columns:1}}
+section{padding:34px 0 6px}
+section h2{font-family:Poppins,Inter,sans-serif;font-size:26px;letter-spacing:-.01em;margin:0 0 6px;line-height:1.2}
+section h2 small{display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:700;color:var(--pri2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+section h3{font-size:18px;margin:22px 0 6px}
+section p{margin:8px 0;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.steps{display:grid;gap:12px;counter-reset:s;margin:16px 0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.step:before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--pri2);font-weight:800;font-size:20px;display:grid;place-items:center}
+.step>div>b:first-child{display:block;font-size:17px;color:var(--ink)}
+.step span{color:var(--ink2);font-size:16px}
+.tela{display:grid;grid-template-columns:48px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tela:last-child{border-bottom:0}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:22px}
+.tela b{display:block}
+.tela p{margin:2px 0 0;font-size:16px}
+.conta{background:var(--soft);border-radius:16px;padding:16px 18px;margin:14px 0;font-size:16px}
+.conta .l{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.conta .l.t{border-top:2px solid #c9d8f8;margin-top:6px;padding-top:9px;font-weight:800;color:var(--pri)}
+.dica{border-left:4px solid var(--ok2);background:#ecfdf3;border-radius:0 14px 14px 0;padding:12px 16px;margin:14px 0;color:#14532d;font-size:16px}
+.tabela{width:100%;border-collapse:collapse;font-size:16px;margin:12px 0;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.tabela th,.tabela td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabela th{background:var(--soft);font-size:14px;color:var(--pri)}
+.tabela tr:last-child td{border-bottom:0}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:15px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--pri2);font-size:22px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{margin:0 0 14px}
+.fim{background:linear-gradient(155deg,#0a2f75,#1d5bd6);color:#fff;border-radius:28px;padding:30px 24px;text-align:center;margin:36px 0 20px}
+.fim h2{color:#fff;margin:10px 0 6px}
+.fim p{color:#dce7ff;margin:0 0 18px}
+footer{color:var(--mut);font-size:14px;text-align:center;padding:10px 0 40px}
+@media (prefers-reduced-motion:reduce){.masc,.masc *{animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <a class="brand" href="https://poupemais.github.io/"><svg viewBox="200 70 740 800" width="26" height="28" aria-hidden="true"><rect x="250" y="210" width="150" height="620" rx="75" fill="#fff"/><circle cx="545" cy="440" r="260" fill="#fff"/><path d="M440 418 q38 -46 76 0M578 418 q38 -46 76 0" fill="none" stroke="#0B3A8F" stroke-width="34" stroke-linecap="round"/><path d="M465 500 q83 100 166 0 z" fill="#0B3A8F" stroke="#0B3A8F" stroke-width="26" stroke-linejoin="round"/><circle cx="790" cy="215" r="112" fill="#22C55E"/><path d="M790 160 v110 M735 215 h110" stroke="#fff" stroke-width="40" stroke-linecap="round"/></svg><span>Poupe<b>Mais</b></span></a>
+   <a class="btn w" href="https://poupemais.github.io/" style="height:40px;font-size:15px">Abrir o app</a>
+  </div>
+  <div class="heroGrid">
+   <div>
+    <h1>Bem-vindo(a) ao <b>PoupeMais</b>!</h1>
+    <p class="lead">Aqui você controla, num só lugar, seus cartões, suas dívidas, seus gastos fixos e suas metas. E finalmente enxerga para onde vai cada real do seu mês.</p>
+    <a class="btn g" href="#comecar">Começar em 3 passos ↓</a>
+   </div>
+   <svg class="masc" viewBox="200 70 740 800" aria-hidden="true">
+    <rect x="250" y="210" width="150" height="620" rx="75" fill="#fff"/><circle cx="545" cy="440" r="260" fill="#fff"/>
+    <g class="eyes"><path d="M440 418 q38 -46 76 0" fill="none" stroke="#0B3A8F" stroke-width="30" stroke-linecap="round"/><path d="M578 418 q38 -46 76 0" fill="none" stroke="#0B3A8F" stroke-width="30" stroke-linecap="round"/></g>
+    <ellipse cx="420" cy="500" rx="34" ry="20" fill="#86EFAC"/><ellipse cx="676" cy="500" rx="34" ry="20" fill="#86EFAC"/>
+    <path d="M465 500 q83 100 166 0 z" fill="#0B3A8F" stroke="#0B3A8F" stroke-width="26" stroke-linejoin="round"/><path d="M510 552 q38 20 76 0 q-38 -16 -76 0z" fill="#F87171"/>
+    <circle cx="790" cy="215" r="112" fill="#22C55E" stroke="#fff" stroke-width="16"/><path d="M790 160 v110 M735 215 h110" stroke="#fff" stroke-width="38" stroke-linecap="round"/>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<div class="wrap">
+ <nav class="idx" aria-label="Índice"><div class="box"><h2>Neste manual</h2><ol>
+  <li><a href="#comecar">Comece em 3 passos</a></li>
+  <li><a href="#telas">Conheça as telas</a></li>
+  <li><a href="#lancar">Como lançar uma compra</a></li>
+  <li><a href="#cartao">Cartão emprestado</a></li>
+  <li><a href="#sobra">A sobra do mês</a></li>
+  <li><a href="#metas">Metas</a></li>
+  <li><a href="#rotina">Sua rotina de 5 minutos</a></li>
+  <li><a href="#duvidas">Dúvidas frequentes</a></li>
+ </ol></div></nav>
+
+ <section id="porque">
+  <h2><small>Por que o PoupeMais</small>Dinheiro organizado é dinheiro que sobra</h2>
+  <p>A fatura chega, você paga, e no fim do mês fica a pergunta: <b>para onde foi o dinheiro?</b> Quem empresta o cartão para alguém da família sabe que a confusão é ainda maior: quanto da fatura é seu? Quem já pagou? Quem ainda deve?</p>
+  <p>O PoupeMais responde tudo isso numa tela só. Você vê quanto é seu, cobra as pessoas sem constrangimento e descobre quanto dá para guardar para realizar seus planos.</p>
+ </section>
+
+ <section id="comecar">
+  <h2><small>Primeiro acesso</small>Comece em 3 passos</h2>
+  <div class="steps">
+   <div class="step"><div><b>Confirme seu e-mail e entre</b><span>Abra o e-mail de boas-vindas, toque em "Confirmar meu e-mail" e entre com seu e-mail e senha.</span></div></div>
+   <div class="step"><div><b>Responda o assistente (2 minutos)</b><span>Na primeira vez, o app pergunta seus cartões e o dia de vencimento, seu salário, suas despesas fixas, seus empréstimos e o saldo nas suas contas. Pode pular o que não tiver agora.</span></div></div>
+   <div class="step"><div><b>Lance as compras e a fatura</b><span>Toque no botão <b>+</b> para lançar compras. Em cada cartão, use "Editar valor da fatura" quando ela fechar. Pronto: o app calcula o resto.</span></div></div>
+  </div>
+  <div class="dica"><b>Dica:</b> no celular, abra o app no navegador e escolha "Adicionar à tela inicial". Ele ganha um ícone e abre como um aplicativo.</div>
+ </section>
+
+ <section id="telas">
+  <h2><small>Mapa do app</small>Conheça as telas</h2>
+  <p>A barra de baixo leva você a tudo. Use as setas ‹ › no topo para trocar de mês.</p>
+  <div class="card">
+   <div class="tela"><div class="ico" style="background:#1d5bd6">🏠</div><div><b>Início</b><p>O resumo do mês: quanto você gasta, seus cartões, empréstimos, despesas fixas, o que vai receber, o saldo nas contas e a sobra.</p></div></div>
+   <div class="tela"><div class="ico" style="background:#0f766e">👥</div><div><b>Pessoas</b><p>Quem usa o seu cartão e quanto cada um deve. Gere a imagem de cobrança para mandar no WhatsApp e registre os pagamentos.</p></div></div>
+   <div class="tela"><div class="ico" style="background:#16a34a">＋</div><div><b>Botão +</b><p>Lança qualquer coisa: compra, conta, renda, empréstimo.</p></div></div>
+   <div class="tela"><div class="ico" style="background:#7c3aed">🎯</div><div><b>Metas</b><p>Seus sonhos com valor e prazo. O app calcula quanto guardar por mês.</p></div></div>
+   <div class="tela"><div class="ico" style="background:#b45309">📈</div><div><b>Plano</b><p>Seus próximos 12 meses e as parcelas que estão acabando.</p></div></div>
+   <div class="tela"><div class="ico" style="background:#475569">⚙️</div><div><b>Mais</b><p>Seus cartões, tema claro ou escuro, troca de senha e cópia de segurança dos dados.</p></div></div>
+  </div>
+ </section>
+
+ <section id="lancar">
+  <h2><small>No dia a dia</small>Como lançar uma compra</h2>
+  <p>Toque no <b>+</b>, digite o valor e a descrição, e escolha:</p>
+  <table class="tabela">
+   <tr><th>Campo</th><th>O que escolher</th></tr>
+   <tr><td><b>De quem é</b></td><td>Você, ou a pessoa que usou o seu cartão.</td></tr>
+   <tr><td><b>Pago com</b></td><td>O cartão usado, ou "Conta / Pix" para o que sai direto da conta.</td></tr>
+   <tr><td><b>Forma</b></td><td><b>À vista</b> (uma vez), <b>Parcelado</b> (informe o número de parcelas) ou <b>Todo mês</b> (contas fixas como aluguel e internet).</td></tr>
+   <tr><td><b>Fatura de</b></td><td>O mês da fatura em que a compra cai. Uma compra feita em janeiro normalmente vem na fatura de fevereiro.</td></tr>
+  </table>
+  <div class="dica"><b>As parcelas andam sozinhas.</b> Lançou uma compra em 10x? Todo mês o app mostra a parcela certa (3/10, 4/10…) e ela some quando termina.</div>
+  <p>Para corrigir, toque em qualquer item. Você pode editar, pular um mês, encerrar ou apagar.</p>
+ </section>
+
+ <section id="cartao">
+  <h2><small>O diferencial</small>Cartão emprestado sem confusão</h2>
+  <p>Emprestou o cartão para a mãe, o irmão, um amigo? Lance a compra no nome da pessoa. O app separa a fatura assim:</p>
+  <div class="conta">
+   <div class="l"><span>Fatura do cartão</span><b>R$ 3.000,00</b></div>
+   <div class="l"><span>Menos o que as pessoas devem</span><b>− R$ 1.800,00</b></div>
+   <div class="l t"><span>Minha parte</span><span>R$ 1.200,00</span></div>
+  </div>
+  <p>Na tela <b>Pessoas</b>, toque no nome de alguém para ver o extrato com todas as compras e parcelas. Use <b>Copiar imagem</b> ou <b>Compartilhar</b> para mandar a cobrança pronta no WhatsApp, com o valor total, o que já foi pago e quanto falta.</p>
+  <p>Quando a pessoa pagar, toque em <b>Recebi pagamento</b>. O valor entra como "Já pago" e a cobrança se atualiza.</p>
+ </section>
+
+ <section id="sobra">
+  <h2><small>A conta que importa</small>A sobra do mês</h2>
+  <p>No fim da tela Início, o PoupeMais faz a conta que todo mundo deveria fazer:</p>
+  <div class="conta">
+   <div class="l"><span>O que você vai receber (salário e outras rendas)</span><b>+</b></div>
+   <div class="l"><span>O saldo que já está nas suas contas</span><b>+</b></div>
+   <div class="l"><span>Suas despesas: sua parte dos cartões, empréstimos e contas fixas</span><b>−</b></div>
+   <div class="l t"><span>Sobra do mês</span><span>=</span></div>
+  </div>
+  <p>Se a sobra ficar <b style="color:#dc2626">vermelha</b>, é sinal de alerta: o mês vai fechar no negativo. Revise despesas antes que vire dívida. Se ficar <b style="color:#16a34a">verde</b>, é dinheiro que pode ir para uma meta.</p>
+  <p>Atualize o saldo das contas (Nubank, Inter, Caixa, dinheiro em espécie…) e o salário direto na tela Início, mês a mês.</p>
+ </section>
+
+ <section id="metas">
+  <h2><small>Seus planos</small>Metas: do sonho ao plano</h2>
+  <p>Viagem, carro, casa, reserva de emergência, estudos. Na aba <b>Metas</b>, toque em <b>+ Nova meta</b> e informe:</p>
+  <div class="steps">
+   <div class="step"><div><b>O que é e quanto custa</b><span>Ex.: Viagem para Gramado, R$ 6.000.</span></div></div>
+   <div class="step"><div><b>Quanto você já tem e até quando quer conseguir</b><span>O app calcula na hora quanto guardar por mês.</span></div></div>
+   <div class="step"><div><b>Quanto consegue guardar por mês (opcional)</b><span>O app mostra o mês em que você chega lá e se está dentro do prazo.</span></div></div>
+  </div>
+  <p>Sempre que guardar dinheiro, toque em <b>+ Guardei</b>. A barra de progresso cresce e o app comemora quando você chega aos 100%. 🎉</p>
+ </section>
+
+ <section id="rotina">
+  <h2><small>Hábito</small>Sua rotina de 5 minutos</h2>
+  <table class="tabela">
+   <tr><th>Quando</th><th>O que fazer</th></tr>
+   <tr><td><b>Ao comprar</b></td><td>Lance no <b>+</b> na hora. Leva 10 segundos.</td></tr>
+   <tr><td><b>Quando a fatura fecha</b></td><td>Informe o valor em "Editar valor da fatura" e confira a sua parte.</td></tr>
+   <tr><td><b>Até o dia de cobrar</b></td><td>Mande a imagem de cobrança para cada pessoa.</td></tr>
+   <tr><td><b>Quando receber</b></td><td>Marque "Recebi pagamento" e atualize o saldo das contas.</td></tr>
+   <tr><td><b>Fim do mês</b></td><td>Olhe a sobra e guarde o que puder numa meta.</td></tr>
+  </table>
+ </section>
+
+ <section id="duvidas">
+  <h2><small>FAQ</small>Dúvidas frequentes</h2>
+  <details><summary>Outras pessoas veem os meus dados?</summary><p>Não. Cada conta só enxerga as próprias informações. Quem você lança como "pessoa" no seu cartão não tem acesso ao seu app; ela só recebe a imagem de cobrança que você enviar.</p></details>
+  <details><summary>Funciona no celular e no computador?</summary><p>Sim. Entre com o mesmo e-mail e senha em qualquer aparelho. Tudo fica salvo na nuvem e aparece igual nos dois.</p></details>
+  <details><summary>Não recebi o e-mail de confirmação.</summary><p>Olhe a caixa de spam e a aba "Promoções". O e-mail pode levar alguns minutos para chegar.</p></details>
+  <details><summary>Esqueci a minha senha.</summary><p>Na tela de entrada, toque em "Esqueci minha senha" e informe seu e-mail. Você recebe um link para criar uma senha nova.</p></details>
+  <details><summary>Apareceu "Nova versão disponível". O que faço?</summary><p>Toque em <b>Atualizar</b>. O app carrega a versão mais nova em um segundo, sem perder nada.</p></details>
+  <details><summary>Lancei algo errado. Como corrijo?</summary><p>Toque no item para editar ou apagar. Para contas fixas, você também pode "pular este mês" ou "encerrar após este mês".</p></details>
+  <details><summary>Posso guardar uma cópia dos meus dados?</summary><p>Sim. Em <b>Mais</b>, toque em "Baixar backup" para salvar um arquivo com todos os seus lançamentos.</p></details>
+ </section>
+
+ <div class="fim">
+  <svg viewBox="200 70 740 800" width="64" height="70" aria-hidden="true"><rect x="250" y="210" width="150" height="620" rx="75" fill="#fff"/><circle cx="545" cy="440" r="260" fill="#fff"/><path d="M440 418 q38 -46 76 0M578 418 q38 -46 76 0" fill="none" stroke="#0B3A8F" stroke-width="30" stroke-linecap="round"/><path d="M465 500 q83 100 166 0 z" fill="#0B3A8F" stroke="#0B3A8F" stroke-width="26" stroke-linejoin="round"/><circle cx="790" cy="215" r="112" fill="#22C55E" stroke="#fff" stroke-width="16"/><path d="M790 160 v110 M735 215 h110" stroke="#fff" stroke-width="38" stroke-linecap="round"/></svg>
+  <h2>Seu dinheiro no lugar. Sua meta mais perto.</h2>
+  <p>Cada real organizado hoje é um passo a mais no seu plano.</p>
+  <a class="btn w" href="https://poupemais.github.io/">Abrir o PoupeMais</a>
+ </div>
+ <footer>PoupeMais · Controle financeiro pessoal</footer>
+</div>
+</body>
+</html>
